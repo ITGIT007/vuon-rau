@@ -70,7 +70,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud" class="hidden"><div id="hudL"></div><div id="hudR"><button class="hbtn" id="btnHint" title="Gợi ý">💡</button><button class="hbtn" id="btnRe" title="Làm lại">↺</button><button class="hbtn" id="btnHint" title="Gợi ý">🔍</button><button class="hbtn" id="btnMenu" title="Menu">☰</button><button class="hbtn" id="btnMusic" title="Bật/tắt nhạc nền">🎵</button><button class="hbtn" id="btnMute" title="Âm thanh">🔊</button><button class="hbtn" id="btnFull" title="Toàn màn hình">⛶</button></div></div>
+<div id="hud" class="hidden"><div id="hudL"></div><div id="hudR"><button class="hbtn" id="btnHint" title="Gợi ý">💡</button><button class="hbtn" id="btnRe" title="Làm lại">↺</button><button class="hbtn" id="btnMenu" title="Menu">☰</button><button class="hbtn" id="btnMusic" title="Bật/tắt nhạc nền">🎵</button><button class="hbtn" id="btnMute" title="Âm thanh">🔊</button><button class="hbtn" id="btnFull" title="Toàn màn hình">⛶</button></div></div>
 <div id="cam" class="hidden"><video id="video" playsinline muted></video><canvas id="camOverlay" width="160" height="120"></canvas><div id="camChip">…</div></div>
 <div id="toast"></div>
 <div id="screen"><div id="card"></div></div>
@@ -298,7 +298,7 @@ function kitCap(s) { const r = kitHinted ? Math.min(s, 2) : s; if (kitHinted && 
 function kitUnlocked(st, i) { return i === 0 || st[i - 1] > 0 || st[i] > 0 || (i <= 4 && st[0] >= 3); }
 function kitGood() { missN = 0; idleT = 0; $('btnHint').classList.remove('pulse'); }
 function showHint(auto) { if (app !== 'play') return; if (!auto) kitHinted = true; kitSfx.click(); $('btnHint').classList.remove('pulse'); idleT = 0;
-  let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (typeof h === 'string') return toast('💡 ' + h, 5000);
+  let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (h === false) return; if (typeof h === 'string') return toast('💡 ' + h, 5000);
   if (h && h.length && window.FX) { FX.hand(h, { loops: 2, icon: ctlMode === 'camera' ? '☝️' : '👆' }); if (auto) toast('💡 Gợi ý nhỏ cho bé nè!', 2200); }
   else toast('💡 Bé thử quan sát kỹ lại từng chi tiết nhé!', 3000); }
 let opts = { music: true }, prof = { name: '' }, board = { list: [] };
@@ -587,6 +587,7 @@ const sfx = {
   water() { if (!ok()) return; const t = AC.currentTime; nz(t, 1.6, 0.12, { type: 'bandpass', f0: 2500, q: 0.7, attack: 0.2 }); for (let i = 0; i < 20; i++) osc('sine', rand(600, 1600), t + Math.random() * 1.4, 0.04, 0.03, { slide: rand(1600, 2600) }); }
 };
 const GAME = {
+  hint() { hint(); return false; },
   id: 'vrtt', title: '🌱 VƯỜN RAU TÍNH TOÁN', hands: 1, tempo: 92, player: 'Nhà nông nhí', boardTitle: 'Tổng điểm các khu vườn', fmt: s => s + ' điểm', amb: 'farm',
   camHint: '☝️ Ngón trỏ chỉ vào ô · 🤏 chụm giữ rồi kéo để vẽ luống, mở tay để thả',
   tutorial: () => { const s = stakes[0]; if (!s) return []; const r = s.sol; return [{ from: () => [OX + (r.x + 0.5) * S, OY + (r.y + 0.5) * S], to: () => [OX + (r.x + r.w - 0.5) * S, OY + (r.y + r.h - 0.5) * S], kind: 'drag', text: `🌱 Kéo từ ô này sang ô kia để vẽ luống ${r.n || r.w * r.h} ô cho cọc số ${s.n}` }]; },
@@ -607,7 +608,7 @@ const GAME = {
     if (banner) drawBanner(c, banner.text, clamp(Math.min(banner.t * 3, (2.4 - banner.t) * 2), 0, 1)); },
   music(s, t) { const k = s % 16, ch = [[55, 59, 62], [52, 55, 59], [48, 52, 55], [50, 54, 57]][Math.floor(s / 16) % 4]; if (k === 0 || k === 8) pluck(mf(ch[0] - 12), t, 0.7, 0.13, musicBus, false); if (k % 4 === 2) pluck(mf(ch[1 + (k / 4 | 0) % 2]), t, 0.3, 0.04, musicBus, true); const MEL = [67, -1, 69, -1, 71, -1, 74, -1, 71, -1, 69, -1, 67, -1, -1, -1]; if (Math.floor(s / 32) % 2 && MEL[k] > 0) pluck(mf(MEL[k]), t, 0.35, 0.05, musicBus, true); }
 };
-document.addEventListener('click', e => { if (e.target.id === 'btnRe' && app === 'play') { kitSfx.click(); loadLevel(LV); } if (e.target.id === 'btnHint') hint(); });
+document.addEventListener('click', e => { if (e.target.id === 'btnRe' && app === 'play') { kitSfx.click(); loadLevel(LV); } });
 window.__vr = { load: loadLevel, solve() { beds = stakes.map(s => ({ ...s.sol })); updHud(); check(); }, get s() { return { n: stakes.length, won, cov: covered(), tot: lv.w * lv.h }; }, addBed };
 
 boot();
