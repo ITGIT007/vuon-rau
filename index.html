@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="6b102492b7fc">
+<meta name="build" content="8cbee64e0b41">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#5b3f26">
 <title>Vườn Rau Tính Toán – Chia Luống</title>
@@ -622,7 +622,7 @@ function gen(L) {
 /* ---------------- luật ---------------- */
 const inside = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-function bedState(r) { const st = stakes.filter(s => inside(r, s.x, s.y)); if (st.length !== 1) return { ok: false, why: st.length ? 'Luống có ' + st.length + ' cọc' : 'Luống chưa có cọc' }; if (st[0].n !== r.w * r.h) return { ok: false, why: `Cọc ${st[0].n} nhưng luống có ${r.w * r.h} ô`, st: st[0] }; return { ok: true, st: st[0] }; }
+function bedState(r) { const st = stakes.filter(s => inside(r, s.x, s.y)); if (st.length !== 1) return { ok: false, why: st.length ? `Luống này có ${st.length} cọc. Mỗi luống chỉ được chứa đúng 1 cọc, hãy vẽ luống nhỏ lại.` : 'Luống này chưa có cọc nào. Mỗi luống phải chứa đúng 1 cọc.' }; if (st[0].n !== r.w * r.h) return { ok: false, why: `Cọc ghi số ${st[0].n} nhưng luống có ${r.w * r.h} ô (${r.h} hàng, mỗi hàng ${r.w} ô). ${r.w * r.h > st[0].n ? 'Nhiều quá, vẽ nhỏ lại' : 'Ít quá, vẽ to thêm'} cho đủ ${st[0].n} ô nhé.`, st: st[0] }; return { ok: true, st: st[0] }; }
 function covered() { let n = 0; for (const b of beds) n += b.w * b.h; return n; }
 
 /* ---------------- vòng chơi ---------------- */
@@ -632,7 +632,7 @@ function updHud() { const ok = beds.filter(b => bedState(b).ok).length; setHud(`
 function addBed(r) {
   beds = beds.filter(b => !overlap(b, r)); const st = bedState(r); r.st = st.st; r.grow = 0; r.crop = st.st ? st.st.crop : CROPS[0]; beds.push(r); moves++;
   if (st.ok) { sfx.dig(r); if (window.FX) FX.progress(beds.filter(b => bedState(b).ok).length - 1); const cx = OX + (r.x + r.w / 2) * S, cy = OY + (r.y + r.h / 2) * S; for (let k = 0; k < 14; k++) parts.push({ x: cx + rand(-r.w, r.w) * S * 0.4, y: cy + rand(-r.h, r.h) * S * 0.4, vx: rand(-50, 50), vy: rand(-80, -20), life: rand(0.5, 0.9), col: '#6d4c41', r: rand(2, 4) }); }
-  else { sfx.bad(); toast('🤔 ' + st.why, 1800); }
+  else { sfx.bad(); toast('🤔 ' + st.why, 4200); }
   updHud(); check();
 }
 function check() { if (won) return; if (covered() === lv.w * lv.h && beds.every(b => bedState(b).ok)) { won = true; sfx.water(); setTimeout(winCard, 1800); } }
