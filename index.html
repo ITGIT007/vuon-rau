@@ -2,17 +2,17 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="8cbee64e0b41">
+<meta name="build" content="26ed0c24759a">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#5b3f26">
+<meta name="theme-color" content="#9ccc65">
 <title>Vườn Rau Tính Toán – Chia Luống</title>
 <meta name="description" content="Game trí tuệ: chia mảnh vườn thành các luống hình chữ nhật, mỗi luống có số ô đúng bằng con số trên cọc. Rèn đếm ô, cộng nhẩm và cảm nhận diện tích. Chơi bằng bàn tay qua camera hoặc chuột/chạm.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <style>
-  :root { --a:#9ccc65; --c1:#4e6b2f; --c2:#2f4a1c; --bd:#1b2a0f; --pill:rgba(40,30,16,.8); }
+  :root { --a:#9ccc65; --c1:#558b2f; --c2:#33691e; --bd:#16300a; --pill:rgba(51,105,30,.88); }
   * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; overflow:hidden; background:#5b3f26; color:#fff; font-family:"Baloo 2","Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#9ccc65; color:#fff; font-family:"Baloo 2","Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
   #game { position:fixed; inset:0; display:block; touch-action:none; }
   .hidden { display:none !important; }
   #hud { position:fixed; left:0; right:0; top:0; padding:max(8px, env(safe-area-inset-top)) 10px 8px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; pointer-events:none; z-index:2; }
@@ -718,7 +718,7 @@ const GAME = {
   pauseExtra() { return '<button class="btn ghost" data-act="replay">↺ Làm lại</button>'; },
   start() { loadLevel(GAME.sel || 0); }, resize() { layout(); }, down, move, up,
   update(dt, t) { for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.life -= dt; } parts = parts.filter(p => p.life > 0); if (banner) { banner.t += dt; if (banner.t > 2.4) banner = null; } if (ctlMode === 'camera') move(ptr.x, ptr.y); },
-  draw(c, t) { if (!lv) { c.fillStyle = '#5b3f26'; c.fillRect(0, 0, W, H); return; } if (!bgCv) buildBg(); c.drawImage(bgCv, 0, 0, W, H);
+  draw(c, t) { if (!lv) { c.fillStyle = '#9ccc65'; c.fillRect(0, 0, W, H); return; } if (!bgCv) buildBg(); c.drawImage(bgCv, 0, 0, W, H);
     for (const b of beds) drawBed(c, b, t); for (const s of stakes) drawStake(c, s, t);
     if (drag) drawBed(c, { x: Math.min(drag.a[0], drag.b[0]), y: Math.min(drag.a[1], drag.b[1]), w: Math.abs(drag.a[0] - drag.b[0]) + 1, h: Math.abs(drag.a[1] - drag.b[1]) + 1 }, t, true);
     for (const p of parts) { c.globalAlpha = clamp(p.life * 2, 0, 1); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.fill(); c.lineWidth = 1; c.strokeStyle = INK; c.stroke(); } c.globalAlpha = 1;
